@@ -28,7 +28,7 @@ Clone the repository and install the dependencies:
 
 ```bash
 git clone <repository_url>
-cd PayEase-AI
+cd ArcPay-Agent
 npm install
 ```
 

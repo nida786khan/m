@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, useRef, useTransition } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ChatMessages } from "./chat-messages";
 import { ChatInput } from "./chat-input";
@@ -27,37 +27,43 @@ export function ChatInterface({ onNewTransaction }: ChatInterfaceProps) {
     },
   ]);
   const [state, setState] = useState<ActionState>(initialState);
-  const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
-  
-  useEffect(() => {
-    if (state.status === "success" && state.transaction) {
-      onNewTransaction(state.transaction);
-      // Add the success message to the chat
-      setMessages(prev => [
-        ...prev.filter(m => m.content !== 'Thinking...'),
-        {
-          id: `asst-${Date.now()}`,
-          role: "assistant",
-          content: state.message!,
-          timestamp: new Date(),
-        },
-      ]);
-    } else if (state.status === "error") {
-      // Add the error message to the chat
-      setMessages(prev => [
-        ...prev.filter(m => m.content !== 'Thinking...'),
-        {
-          id: `sys-${Date.now()}`,
-          role: "system",
-          content: state.message!,
-          timestamp: new Date(),
-        },
-      ]);
-    }
-  }, [state, onNewTransaction]);
+  const [isPending, setIsPending] = useState(false);
 
-  const handleSendMessage = (command: string) => {
+  useEffect(() => {
+    if (state.status !== 'idle') {
+        const newMessages: Message[] = [...messages];
+        // Remove "Thinking..." message
+        const thinkingIndex = newMessages.findIndex(m => m.content === 'Thinking...');
+        if (thinkingIndex !== -1) {
+            newMessages.splice(thinkingIndex, 1);
+        }
+
+        if (state.status === "success" && state.transaction) {
+            onNewTransaction(state.transaction);
+            newMessages.push({
+                id: `asst-${Date.now()}`,
+                role: "assistant",
+                content: state.message!,
+                timestamp: new Date(),
+            });
+        } else if (state.status === "error") {
+            newMessages.push({
+                id: `sys-${Date.now()}`,
+                role: "system",
+                content: state.message!,
+                timestamp: new Date(),
+            });
+        }
+        setMessages(newMessages);
+        setState(initialState); // Reset state
+        setIsPending(false);
+    }
+  }, [state, onNewTransaction, messages]);
+
+
+  const handleSendMessage = async (command: string) => {
+    setIsPending(true);
     const newMessages: Message[] = [
         ...messages,
         {
@@ -75,12 +81,10 @@ export function ChatInterface({ onNewTransaction }: ChatInterfaceProps) {
     ];
     setMessages(newMessages);
 
-    startTransition(async () => {
-        const formData = new FormData();
-        formData.append("command", command);
-        const formState = await handlePaymentCommand(initialState, formData);
-        setState(formState);
-    });
+    const formData = new FormData();
+    formData.append("command", command);
+    const formState = await handlePaymentCommand(initialState, formData);
+    setState(formState);
   };
 
   return (
