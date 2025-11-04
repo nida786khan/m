@@ -1,3 +1,4 @@
+
 "use server";
 
 import { parsePaymentIntent } from "@/ai/flows/parse-payment-intent";
@@ -36,7 +37,7 @@ export async function handlePaymentCommand(prevState: ActionState, formData: For
     
     // 3. Create transaction log
     const newTransaction: Transaction = {
-      id: `txn_${Date.now()}`,
+      id: `txn_${Date.now()}_${Math.random()}`,
       status: 'completed',
       timestamp: new Date().toISOString(),
       ...parsedIntent,
