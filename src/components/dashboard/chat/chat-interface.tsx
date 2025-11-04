@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useEffect, useState, useRef, useActionState } from "react";
+import { useEffect, useState, useRef, useTransition } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ChatMessages } from "./chat-messages";
 import { ChatInput } from "./chat-input";
@@ -25,60 +26,57 @@ export function ChatInterface({ onNewTransaction }: ChatInterfaceProps) {
       timestamp: new Date(),
     },
   ]);
-
-  const [formState, formAction] = useActionState(handlePaymentCommand, initialState);
+  const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
   
-  useEffect(() => {
-    if (formState.status === "success" && formState.message) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `asst-${Date.now()}`,
-          role: "assistant",
-          content: formState.message,
-          timestamp: new Date(),
-        },
-      ]);
-      if(formState.transaction) {
-          onNewTransaction(formState.transaction);
-      }
-    } else if (formState.status === "error" && formState.message) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `sys-${Date.now()}`,
-          role: "system",
-          content: formState.message,
-          timestamp: new Date(),
-        },
-      ]);
-    }
-  }, [formState, onNewTransaction]);
 
   const handleSendMessage = (command: string) => {
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `user-${Date.now()}`,
-        role: "user",
-        content: command,
-        timestamp: new Date(),
-      },
-      {
-        id: `asst-thinking-${Date.now()}`,
-        role: 'assistant',
-        content: 'Thinking...',
-        timestamp: new Date(),
-      }
-    ]);
+    const newMessages: Message[] = [
+        ...messages,
+        {
+            id: `user-${Date.now()}`,
+            role: 'user',
+            content: command,
+            timestamp: new Date(),
+        },
+        {
+            id: `asst-thinking-${Date.now()}`,
+            role: 'assistant',
+            content: 'Thinking...',
+            timestamp: new Date(),
+        },
+    ];
+    setMessages(newMessages);
 
-    const formData = new FormData();
-    formData.append("command", command);
-    formAction(formData);
+    startTransition(async () => {
+        const formData = new FormData();
+        formData.append("command", command);
+        const formState = await handlePaymentCommand(initialState, formData);
 
-    // Remove "Thinking..." message after action completes
-    setMessages(prev => prev.filter(m => m.content !== 'Thinking...'));
+        // Remove "Thinking..." message and add final response
+        setMessages(prev => {
+            const updatedMessages = prev.filter(m => m.content !== 'Thinking...');
+            if (formState.status === "success" && formState.message) {
+                updatedMessages.push({
+                    id: `asst-${Date.now()}`,
+                    role: "assistant",
+                    content: formState.message,
+                    timestamp: new Date(),
+                });
+                if(formState.transaction) {
+                    onNewTransaction(formState.transaction);
+                }
+            } else if (formState.status === "error" && formState.message) {
+                updatedMessages.push({
+                    id: `sys-${Date.now()}`,
+                    role: "system",
+                    content: formState.message,
+                    timestamp: new Date(),
+                });
+            }
+            return updatedMessages;
+        });
+    });
   };
 
   return (
