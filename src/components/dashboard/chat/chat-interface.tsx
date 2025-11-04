@@ -26,9 +26,36 @@ export function ChatInterface({ onNewTransaction }: ChatInterfaceProps) {
       timestamp: new Date(),
     },
   ]);
+  const [state, setState] = useState<ActionState>(initialState);
   const [isPending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
   
+  useEffect(() => {
+    if (state.status === "success" && state.transaction) {
+      onNewTransaction(state.transaction);
+      // Add the success message to the chat
+      setMessages(prev => [
+        ...prev.filter(m => m.content !== 'Thinking...'),
+        {
+          id: `asst-${Date.now()}`,
+          role: "assistant",
+          content: state.message!,
+          timestamp: new Date(),
+        },
+      ]);
+    } else if (state.status === "error") {
+      // Add the error message to the chat
+      setMessages(prev => [
+        ...prev.filter(m => m.content !== 'Thinking...'),
+        {
+          id: `sys-${Date.now()}`,
+          role: "system",
+          content: state.message!,
+          timestamp: new Date(),
+        },
+      ]);
+    }
+  }, [state, onNewTransaction]);
 
   const handleSendMessage = (command: string) => {
     const newMessages: Message[] = [
@@ -52,30 +79,7 @@ export function ChatInterface({ onNewTransaction }: ChatInterfaceProps) {
         const formData = new FormData();
         formData.append("command", command);
         const formState = await handlePaymentCommand(initialState, formData);
-
-        // Remove "Thinking..." message and add final response
-        setMessages(prev => {
-            const updatedMessages = prev.filter(m => m.content !== 'Thinking...');
-            if (formState.status === "success" && formState.message) {
-                updatedMessages.push({
-                    id: `asst-${Date.now()}`,
-                    role: "assistant",
-                    content: formState.message,
-                    timestamp: new Date(),
-                });
-                if(formState.transaction) {
-                    onNewTransaction(formState.transaction);
-                }
-            } else if (formState.status === "error" && formState.message) {
-                updatedMessages.push({
-                    id: `sys-${Date.now()}`,
-                    role: "system",
-                    content: formState.message,
-                    timestamp: new Date(),
-                });
-            }
-            return updatedMessages;
-        });
+        setState(formState);
     });
   };
 
