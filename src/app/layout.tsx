@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/components/providers/auth-provider';
 
 export const metadata: Metadata = {
-  title: 'PayEase AI',
+  title: 'ArcPay Agent',
   description: 'AI-powered payments on Arc with USDC',
 };
 

@@ -1,10 +1,10 @@
-# PayEase AI
+# ArcPay Agent
 
-This is a Next.js application for PayEase AI, an AI-powered payments app where users can use natural language to execute payments on the Arc testnet. This project was scaffolded for the "AI Agents on Arc with USDC" hackathon.
+This is a Next.js application for ArcPay Agent, an AI-powered payments app where users can use natural language to execute payments on the Arc testnet. This project was scaffolded for the "AI Agents on Arc with USDC" hackathon.
 
 ## Overview
 
-PayEase AI features a chat-style interface where a user can type or speak commands like "Send 10 USDC to Ali". The system parses this intent using a GenAI model and prepares a transaction. The frontend is built with Next.js and shadcn/ui, and it's ready to be connected to a backend for payment execution.
+ArcPay Agent features a chat-style interface where a user can type or speak commands like "Send 10 USDC to Ali". The system parses this intent using a GenAI model and prepares a transaction. The frontend is built with Next.js and shadcn/ui, and it's ready to be connected to a backend for payment execution.
 
 ### Features
 

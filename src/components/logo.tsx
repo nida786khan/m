@@ -6,7 +6,7 @@ export function Logo() {
       <div className="p-2 bg-primary/10 rounded-lg">
         <Wallet className="h-6 w-6 text-primary" />
       </div>
-      <span className="font-headline">PayEase AI</span>
+      <span className="font-headline">ArcPay Agent</span>
     </div>
   );
 }
