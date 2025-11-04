@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { useFormState } from "react-dom";
+import { useEffect, useState, useRef, useActionState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ChatMessages } from "./chat-messages";
 import { ChatInput } from "./chat-input";
@@ -27,7 +26,7 @@ export function ChatInterface({ onNewTransaction }: ChatInterfaceProps) {
     },
   ]);
 
-  const [formState, formAction] = useFormState(handlePaymentCommand, initialState);
+  const [formState, formAction] = useActionState(handlePaymentCommand, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   
   useEffect(() => {
