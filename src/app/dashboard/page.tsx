@@ -6,41 +6,16 @@ import { ChatInterface } from '@/components/dashboard/chat/chat-interface';
 import type { Transaction } from '@/lib/types';
 
 export default function DashboardPage() {
-    const [transactions, setTransactions] = useState<Transaction[]>([
-        {
-            id: "txn_1",
-            amount: 5,
-            currency: "USDC",
-            receiver: "Bob",
-            chain: "Arc Testnet",
-            memo: "For lunch",
-            timestamp: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
-            status: "completed"
-        },
-        {
-            id: "txn_2",
-            amount: 20,
-            currency: "USDC",
-            receiver: "Charlie",
-            chain: "Arc Testnet",
-            memo: "Movie tickets",
-            timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-            status: "completed"
-        },
-        {
-            id: "txn_3",
-            amount: 2.5,
-            currency: "USDC",
-            receiver: "David",
-            chain: "Ethereum Sepolia",
-            memo: "Coffee",
-            timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
-            status: "completed"
-        },
-    ]);
+    const [transactions, setTransactions] = useState<Transaction[]>([]);
 
     const addTransaction = (newTransaction: Transaction) => {
-        setTransactions(prev => [newTransaction, ...prev]);
+        setTransactions(prev => {
+            // Prevent adding duplicates
+            if (prev.find(tx => tx.id === newTransaction.id)) {
+                return prev;
+            }
+            return [newTransaction, ...prev];
+        });
     };
 
     return (
