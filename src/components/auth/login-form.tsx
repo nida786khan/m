@@ -9,6 +9,7 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
+  sendPasswordResetEmail,
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
@@ -46,31 +47,31 @@ export function LoginForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+        await signInWithEmailAndPassword(auth, values.email, values.password);
     } catch (signInError: any) {
-      if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
-        try {
-          await createUserWithEmailAndPassword(auth, values.email, values.password);
-          toast({
-            title: "Account Created",
-            description: "Welcome! Your account has been created successfully.",
-          });
-        } catch (signUpError: any) {
-          toast({
-            variant: "destructive",
-            title: 'Sign Up Error',
-            description: signUpError.message,
-          });
+        if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
+            try {
+                await createUserWithEmailAndPassword(auth, values.email, values.password);
+                toast({
+                    title: "Account Created",
+                    description: "Welcome! Your account has been created successfully.",
+                });
+            } catch (signUpError: any) {
+                toast({
+                    variant: "destructive",
+                    title: 'Sign Up Error',
+                    description: signUpError.message,
+                });
+            }
+        } else {
+            toast({
+                variant: "destructive",
+                title: 'Sign In Error',
+                description: signInError.message,
+            });
         }
-      } else {
-        toast({
-          variant: "destructive",
-          title: 'Sign In Error',
-          description: signInError.message,
-        });
-      }
     } finally {
-      setIsLoading(false);
+        setIsLoading(false);
     }
   }
 
@@ -79,6 +80,9 @@ export function LoginForm() {
     const provider = new GoogleAuthProvider();
     provider.addScope('profile');
     provider.addScope('email');
+    provider.setCustomParameters({
+        prompt: 'select_account'
+    });
     try {
       await signInWithPopup(auth, provider);
     } catch (error: any) {
@@ -89,6 +93,31 @@ export function LoginForm() {
       });
     } finally {
       setIsGoogleLoading(false);
+    }
+  }
+
+  async function handlePasswordReset() {
+    const email = form.getValues('email');
+    if (!email) {
+      form.trigger('email');
+      return;
+    }
+    
+    setIsLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast({
+        title: 'Password Reset Email Sent',
+        description: `If an account exists for ${email}, you will receive a password reset link.`,
+      });
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Error Sending Reset Email',
+        description: error.message,
+      });
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -119,7 +148,12 @@ export function LoginForm() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                    <div className="flex justify-between items-center">
+                        <FormLabel>Password</FormLabel>
+                        <Button variant="link" type="button" onClick={handlePasswordReset} className="px-0 h-auto text-xs">
+                            Forgot Password?
+                        </Button>
+                    </div>
                   <FormControl>
                     <Input type="password" placeholder="••••••••" {...field} disabled={isLoading || isGoogleLoading} />
                   </FormControl>
